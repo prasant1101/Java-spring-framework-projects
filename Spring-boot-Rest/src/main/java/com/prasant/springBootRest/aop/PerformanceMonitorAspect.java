@@ -1,0 +1,30 @@
+package com.prasant.springBootRest.aop;
+
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+@Component
+@Aspect
+public class PerformanceMonitorAspect {
+	
+	private static final Logger LOGGER = LoggerFactory.getLogger(PerformanceMonitorAspect.class);
+	
+	
+	@Around("execution(* com.prasant.springBootRest.service.JobService.getJob(..)) || execution(* com.prasant.springBootRest.service.JobService.updateJob(..)) ")
+	public Object monitorTime(ProceedingJoinPoint jp) throws Throwable {
+		
+		long start = System.currentTimeMillis();
+		Object obj = jp.proceed();
+		LOGGER.info("Start time: "+ start);
+		long end = System.currentTimeMillis();
+		LOGGER.info("End Time: "+ end);
+		LOGGER.info("Time Taken by "+jp.getSignature().getName()+": "+(end-start) + "ms");
+		
+		return obj;
+	}
+
+}
